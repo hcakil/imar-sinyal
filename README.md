@@ -4,6 +4,10 @@ ABB meclis kararlarını, büyükşehir askı katmanlarını ve ilçe belediyesi
 ilanlarını otomatik izleyen; kaynak belgeli, filtrelenebilir planlama
 değişikliği akışı.
 
+Ürünün bütün özellikleri, mimarisi, incident kayıtları, commit geçmişi ve yol
+haritası için [Ürün Geçmişi ve Özellik Envanteri](URUN_GECMISI_VE_OZELLIKLER.md)
+belgesine bakın.
+
 Bu repository üç parçadan oluşur:
 
 - `apps/web`: Next.js 15.5.21, TypeScript, SSR web ürünü ve HTTP API'leri
