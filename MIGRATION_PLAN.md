@@ -139,3 +139,25 @@ bu mevcut URL'leri kabul edecek şekilde düzeltildi; veritabanı değiştirilme
 geçerli değildir; otomatik GitHub credential kurulumu ve domain TLS ayrı
 adımlardır. Kalıcı CI erişimleri için token taslağı minimum Pages Write ve
 30 günle sınırlandırıldı; oluşturulmadan önce kullanıcı onayı istendi.
+
+### Uzak kurulumun son durumu
+
+- Migration branch GitHub'a gönderildi; inceleme için draft PR:
+  https://github.com/hcakil/imar-sinyal/pull/2 . Main değiştirilmedi.
+- `CLOUDFLARE_ACCOUNT_ID` ve `CLOUDFLARE_PAGES_PROJECT_NAME` repository
+  secret'ları kuruldu. `CLOUDFLARE_PRODUCTION_ENABLED=false` doğrulandı.
+- Cloudflare `imarsinyal` projesi oluşturuldu, fakat **preview henüz yayında
+  değil**. Wrangler 4.170.0 ile iki normal upload ve geçici yerel uploader
+  kopyasında daha küçük/sıralı paket denemesi `/pages/assets/upload` üzerinde
+  500 döndürdü. Başarılı deployment/preview URL'si oluşmadı. Uygulama kodu
+  bu upload denemeleri için değiştirilmedi; geçici uploader repo dışında.
+- Kalıcı Pages Write token taslağı ve yalnız gerekli Firestore servis hesabı
+  erişimini GitHub Actions'a bağlama işlemi kullanıcı onayını bekliyor.
+  Mevcut geniş kullanıcı OAuth/ADC credential'ları GitHub'a aktarılmadı.
+- Mevcut Google ADC ile public export başarılı. IAM okumasında başka projeye
+  ait quota project ayarı saptandı; istek yalnız `imar-sinyal` consumer'ına
+  yönlendirilerek var olan hesaplar okundu. Başka projede API/billing açılmadı.
+- Authoritative DNS hâlâ `ns1.natrohost.com`/`ns2.natrohost.com`, apex
+  `199.36.158.100`, www `imar-sinyal.web.app`; mail MX kayıtları Natro
+  kurumsal e-posta yönünde. DNS değiştirilmedi, baseline yerel geçici dosyaya
+  kaydedildi. Production/custom domain/TLS ve gece pipeline henüz etkin değil.
