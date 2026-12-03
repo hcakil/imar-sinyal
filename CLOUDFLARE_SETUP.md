@@ -250,6 +250,41 @@ https://github.com/hcakil/imar-sinyal/actions/runs/47181692220 .
 İncelenebilir, değişmez preview URL'si:
 https://463c985a.imarsinyal.pages.dev/ .
 546 gerçek kayıt, build/testler, canlı HTTP ve ilçe/metin filtreleri doğrulandı.
-Production anahtarı hâlâ false; ana domain henüz bu dağıtıma yönlenmez.
+Bu ilk preview sırasında production anahtarı false idi; sonraki üretim durumu aşağıdadır.
 Cloudflare CI token'ı 2 Ocak 2027'de sona erer; devam eden otomasyon için
 süre bitmeden aynı minimum izinlerle yenilenip GitHub secret'ı güncellenmelidir.
+
+## Onaylanmış üretim geçişi — 3 Aralık 2026
+
+Kullanıcının üretim ve DNS onayı sonrası PR #2 main'e birleştirildi
+(`998626e`) ve `CLOUDFLARE_PRODUCTION_ENABLED=true` yapıldı. İlk üretim
+workflow'u başarıyla tamamlandı:
+https://github.com/hcakil/imar-sinyal/actions/runs/47185313605 .
+Canlı adres https://imarsinyal.pages.dev/ ; ilk değişmez üretim adresi
+https://e741f18f.imarsinyal.pages.dev/ . Ana sayfa HTTP 200,
+`/healthz.json` ve 546 kayıt içeren `/data/events.json` doğrulandı.
+
+İlk gerçek gece çalışması 212 kaynak kaydını işledi; 112 değişen snapshot/event
+kaydedildi, sıfır kayıt işleme hatası ve sıfır kaldırılan askı kaydı vardı.
+ABB CDP servisi ArcGIS 500 döndürdü; diğer kaynaklar çalıştı. Eski `fitz`
+importunun stdout uyarısı JSON sonucunu bozduğundan yayın yenilemesi durdu.
+`399a371` güncel importu kullansa da bağımlılık içinden gelen uyarı devam etti.
+`99256c6` ile CLI `nightly --result-file PATH` seçeneği eklendi; workflow JSON'u
+stdout yerine bu dosyadan okur. Konsola uyarı basan bağımlılıkla aynı durumu
+üreten regresyon testi dahil 36 Python testi geçti. Son canlı tarama ve site
+yenilemesinin sonucu ayrıca doğrulanmalıdır.
+
+Cloudflare Free zone oluşturuldu; mevcut 13 DNS kaydı içe aktarıldı.
+E-posta `autodiscover` kaydı DNS only olarak düzeltildi. Registrar hâlâ Natro;
+nameserver değişikliği henüz yapılmadı. Atanan Cloudflare nameserver'ları:
+`oaklyn.ns.cloudflare.com`, `theo.ns.cloudflare.com`.
+Mevcut yetkili sunucular `ns1.natrohost.com`, `ns2.natrohost.com`.
+DNSSEC DS kaydı gözlenmedi. Apex A `199.36.158.100`, www CNAME
+`imar-sinyal.web.app` halen eski yolu gösterir. Pages özel alan adı ekleme
+ekranı önce nameserver aktivasyonu istiyor. Natro'daki tam zone ile e-posta
+kayıtları karşılaştırılıp nameserver değiştikten sonra apex/www Pages'e eklenmeli;
+yalnız web A/CNAME hedefleri `imarsinyal.pages.dev` olarak değişmeli.
+
+Eski GCP Scheduler kontrolü `BILLING_DISABLED` ile reddedildi. Billing açılmadı;
+eski job'ların durumu doğrulanamadı ve kaynak silinmedi. Gelecekte GCP billing
+yeniden açılırsa eski scheduler/trigger/bülten job'ları ayrıca duraklatılmalı.
