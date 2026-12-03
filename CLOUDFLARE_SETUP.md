@@ -242,3 +242,14 @@ migration branch push'u ile başlatılır. Yalnız
 `codex/cloudflare-static-migration` branch'i bu ek push tetikleyicisine dahildir;
 production seçimi yine yalnız main ve açık production bayrağı gerektirir.
 Secret kurulumu tamamlanmadan bu workflow değişikliğini push etmeyin.
+
+## Doğrulanmış ilk preview
+
+3 Aralık 2026'da dört CI secret'ı tamamlandı ve ilk workflow başarıyla çalıştı:
+https://github.com/hcakil/imar-sinyal/actions/runs/47181692220 .
+İncelenebilir, değişmez preview URL'si:
+https://463c985a.imarsinyal.pages.dev/ .
+546 gerçek kayıt, build/testler, canlı HTTP ve ilçe/metin filtreleri doğrulandı.
+Production anahtarı hâlâ false; ana domain henüz bu dağıtıma yönlenmez.
+Cloudflare CI token'ı 2 Ocak 2027'de sona erer; devam eden otomasyon için
+süre bitmeden aynı minimum izinlerle yenilenip GitHub secret'ı güncellenmelidir.

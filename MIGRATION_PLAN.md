@@ -196,3 +196,31 @@ UNAUTHENTICATED döndürdü; kullanılmayan bu ilk anahtar iptal edildi.
 Google yeni anahtarlarda yayılım süresi olabildiğini belirtiyor; kalıcı
 anahtarın gerçek doğrulaması aşağıdaki GitHub Actions run sonucudur.
 Production bayrağı hâlâ false; yalnız migration preview tetiklenecek.
+
+## Başarılı GitHub Actions ve canlı preview
+
+- Run: https://github.com/hcakil/imar-sinyal/actions/runs/47181692220
+- Doğrulanan kod commit'i: `5b8e5eb05f7292032b04202dd5583f0b1bdbcc01`.
+- Cloudflare deployment: `463c985a-9d0e-40fa-b55a-73002a4157ef`, ortam
+  **Preview**, branch **preview**. URL: https://463c985a.imarsinyal.pages.dev/ .
+- GitHub runner'da frozen install, lint/typecheck, **15 web testi**, **35 Python
+  testi**, sınırlı servis hesabıyla **546 gerçek public kaydın okunması**, build,
+  **546 detay / 1.137 statik dosya** kontrolü ve Cloudflare upload başarılı.
+  Böylece yeni servis hesabının okuma erişimi doğrulandı. Gerçek pipeline yazımı
+  ve gece schedule'ı henüz çalıştırılmadı; main'e geçiş sonrasında etkinleşir.
+- Önceki yerel Cloudflare upload 500 hatası GitHub runner'da tekrarlanmadı.
+  CI resmi, değiştirilmemiş Wrangler action v4 yolunu kullandı.
+- Canlı HTTP kontrolleri: 14 istek, 6 seçilmiş doğrudan detay URL'si, gerçek
+  JSON feed, canonical, bülten formunun kapalı olması ve özel 404 geçti.
+  Eski çift tireli slug ve kapalı ilçelerin geçmiş kayıtları erişilebilir.
+- Gerçek tarayıcı kontrolü: ana sayfa açıldı; liste 546 kayıt gösterdi; Mamak
+  filtresi 34, Mamak + İmrahor araması 7 kayıt gösterdi. Sonuçtan çift tireli
+  eski detay URL'sine istemci navigasyonu başarılı oldu. Preview sekmesi
+  kullanıcı incelemesi için açık bırakıldı.
+- Dört repository secret'ı kurulu. CI için yalnız tek user-managed Google
+  anahtarı tutuluyor; geçici dosyaları GitHub'a aktarımdan sonra silindi.
+  Kullanılmayan ilk anahtar iptal edildi. Hiçbir credential Git'e/loglara
+  yazılmadı. Cloudflare token süresi **2 Ocak 2027**; süre dolmadan yenilenmeli.
+- `CLOUDFLARE_PRODUCTION_ENABLED=false` doğrulandı. Main/production dağıtımı,
+  authoritative DNS, custom domain/TLS ve eski scheduler kaynakları değişmedi.
+  Production push/deploy ve DNS için kullanıcının ayrı onayı bekleniyor.
