@@ -17,7 +17,7 @@ export function SiteHeader() {
           <Link href="/degisiklikler">Değişiklikler</Link>
           <Link href="/#nasil-calisir">Nasıl çalışır?</Link>
           <Link className="nav-cta" href="/bulten">
-            Ücretsiz bülten
+            Bülten durumu
           </Link>
         </nav>
       </div>

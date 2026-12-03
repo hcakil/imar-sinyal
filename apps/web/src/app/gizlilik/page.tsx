@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: "Gizlilik ve KVKK" };
+export const metadata: Metadata = { title: "Gizlilik ve KVKK", alternates: { canonical: "/gizlilik/" } };
 
 export default function PrivacyPage() {
   const contact = process.env.CONTACT_EMAIL || "info@imarsinyal.com";
@@ -11,7 +11,7 @@ export default function PrivacyPage() {
       <article className="shell legal-copy">
         <span className="section-kicker">GİZLİLİK</span>
         <h1>Gizlilik ve kişisel veri bilgilendirmesi</h1>
-        <p className="legal-updated">Son güncelleme: 26 Temmuz 2026</p>
+        <p className="legal-updated">Son güncelleme: 3 Aralık 2026</p>
         <h2>Veri sorumlusu</h2>
         <p>
           Bu hizmet kapsamında veri sorumlusu {controller}&apos;dir. İletişim:
@@ -34,8 +34,10 @@ export default function PrivacyPage() {
         </p>
         <h2>Hizmet sağlayıcılar</h2>
         <p>
-          Barındırma ve veri işleme için Google Cloud/Firebase, e-posta teslimatı
-          için Resend kullanılır. Yalnızca izin vermeniz halinde anonim ürün
+          Statik web barındırması için Cloudflare Pages, veri işleme için GitHub
+          Actions ve mevcut veri deposu için Firebase Firestore kullanılır.
+          Yeni abonelikler ve Resend e-posta gönderimleri geçici olarak kapalıdır.
+          Geçmiş abone kayıtları statik web çıktısına dahil edilmez. Yalnızca izin vermeniz halinde anonim ürün
           kullanımını ölçmek için PostHog kullanılabilir. Analitik tercihini
           reddettiğinizde PostHog&apos;a kullanım olayı gönderilmez. Bu
           sağlayıcılar kendi güvenlik ve veri işleme şartlarına tabidir.
@@ -43,8 +45,10 @@ export default function PrivacyPage() {
         <h2>Haklarınız</h2>
         <p>
           Kişisel verilerinize erişme, düzeltme, silme ve işlemeye itiraz
-          taleplerinizi yukarıdaki iletişim adresine gönderebilirsiniz. Her
-          bültendeki bağlantıyla abonelikten çıkabilirsiniz.
+          taleplerinizi yukarıdaki iletişim adresine gönderebilirsiniz.
+          Hizmet yenilenirken eski bültenlerdeki abonelikten çıkış bağlantıları
+          kullanılamayabilir; bu sürede gönderim yapılmaz. Abonelik tercihi
+          taleplerinizi iletişim adresinden iletebilirsiniz.
         </p>
       </article>
     </section>

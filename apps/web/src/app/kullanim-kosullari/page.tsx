@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: "Kullanım koşulları" };
+export const metadata: Metadata = { title: "Kullanım koşulları", alternates: { canonical: "/kullanim-kosullari/" } };
 
 export default function TermsPage() {
   return (

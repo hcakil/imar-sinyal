@@ -1,9 +1,23 @@
 import { seedEvents } from "@/data/seed-events";
-import { firestoreDb } from "./firestore";
+import { readFileSync, existsSync } from "node:fs";
+import { resolve } from "node:path";
+import { sanitizePublicEvents } from "./public-events-schema";
 import type { EventFilters, PlanningEvent } from "./types";
 
-const cloneSeed = (): PlanningEvent[] =>
-  seedEvents.map((event) => structuredClone(event));
+function loadEvents(): PlanningEvent[] {
+  const source = process.env.STATIC_DATA_SOURCE || "fixtures";
+  if (source === "snapshot") {
+    const file = resolve(process.cwd(), ".generated/events.json");
+    if (!existsSync(file)) throw new Error("Public snapshot missing; run pnpm export:data first");
+    const events = sanitizePublicEvents(JSON.parse(readFileSync(file, "utf8")));
+    if (!events.length) throw new Error("Public snapshot is empty");
+    return events;
+  }
+  if (source !== "fixtures" || (process.env.CI === "true" && process.env.NODE_ENV !== "test")) {
+    throw new Error("CI builds require STATIC_DATA_SOURCE=snapshot");
+  }
+  return sanitizePublicEvents(structuredClone(seedEvents));
+}
 
 function matches(event: PlanningEvent, filters: EventFilters): boolean {
   if (event.publication_status === "withheld") return false;
@@ -31,25 +45,9 @@ function matches(event: PlanningEvent, filters: EventFilters): boolean {
 
 export async function listEvents(
   filters: EventFilters = {},
-  limit = 100,
+  limit = Number.POSITIVE_INFINITY,
 ): Promise<PlanningEvent[]> {
-  const db = firestoreDb();
-  let events: PlanningEvent[];
-
-  if (!db) {
-    events = cloneSeed();
-  } else {
-    const snapshot = await db
-      .collection("planning_events")
-      .where("publication_status", "in", ["source_only", "verified_ai"])
-      .orderBy("event_date", "desc")
-      .limit(Math.min(limit, 200))
-      .get();
-    events = snapshot.docs.map((doc) => doc.data() as PlanningEvent);
-    if (!events.length && process.env.ALLOW_SEED_FALLBACK !== "false") {
-      events = cloneSeed();
-    }
-  }
+  const events = loadEvents();
 
   return events
     .filter((event) => matches(event, filters))
@@ -64,26 +62,17 @@ export async function listEvents(
 export async function getEventBySlug(
   slug: string,
 ): Promise<PlanningEvent | null> {
-  const db = firestoreDb();
-  if (db) {
-    const snapshot = await db
-      .collection("planning_events")
-      .where("slug", "==", slug)
-      .limit(1)
-      .get();
-    if (!snapshot.empty) return snapshot.docs[0].data() as PlanningEvent;
-  }
-  return cloneSeed().find((event) => event.slug === slug) ?? null;
+  return (await listEvents()).find((event) => event.slug === slug) ?? null;
 }
 
 export async function getEventsByIds(ids: string[]): Promise<PlanningEvent[]> {
   if (!ids.length) return [];
-  const all = await listEvents({}, 200);
+  const all = await listEvents();
   return all.filter((event) => ids.includes(event.id));
 }
 
 export async function eventDistricts(): Promise<string[]> {
-  const events = await listEvents({}, 200);
+  const events = await listEvents();
   return [...new Set(events.map((event) => event.district))].sort((a, b) =>
     a.localeCompare(b, "tr-TR"),
   );
