@@ -126,3 +126,16 @@ geçişi yapılmalıdır. Eski scheduler/Cloud Build/bülten job'larının hesap
 incelemesi ve duraklatılması gerekir. Bu çalışmada kaynak/veri silinmedi ve
 hiçbir gerçek e-posta gönderilmedi. Rollback önceliği önceki sağlam Pages
 dağıtımıdır; Spark'ta eski Firebase→Cloud Run yolu hâlâ 503 verebilir.
+
+## Gerçek hesap doğrulaması — devam çalışması
+
+Mevcut oturumlarla Cloudflare `imarsinyal` Direct Upload projesi oluşturuldu.
+Firestore'dan yalnız yayımlanmış **546 public kayıt** salt okunur aktarıldı.
+85 eski slug çift tire içerdiğinden public şema, yol güvenliğini koruyarak
+bu mevcut URL'leri kabul edecek şekilde düzeltildi; veritabanı değiştirilmedi.
+15 web testi ve typecheck geçti. Gerçek snapshot build'i **557 statik sayfa**
+üretti; verifier **546 detay URL'si / 1.137 dosya** kontrolünü geçti.
+Önceki bölümdeki gerçek veri doğrulanmadı notu artık bu export/build için
+geçerli değildir; otomatik GitHub credential kurulumu ve domain TLS ayrı
+adımlardır. Kalıcı CI erişimleri için token taslağı minimum Pages Write ve
+30 günle sınırlandırıldı; oluşturulmadan önce kullanıcı onayı istendi.

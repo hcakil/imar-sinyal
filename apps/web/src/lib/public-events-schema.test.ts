@@ -21,6 +21,10 @@ describe("public export boundary", () => {
       { ...seedEvents[1], publication_status: "draft" },
     ])).toEqual([]);
   });
+  it("preserves safe legacy slugs with repeated hyphens", () => {
+    const slug = "cankaya-legacy-plan--859b0174";
+    expect(sanitizePublicEvents([{ ...seedEvents[0], slug }])[0].slug).toBe(slug);
+  });
   it("rejects unsafe or duplicate paths instead of silently dropping history", () => {
     expect(() => sanitizePublicEvents([{ ...seedEvents[0], slug: "../escape" }])).toThrow();
     expect(() => sanitizePublicEvents([seedEvents[0], seedEvents[0]])).toThrow();

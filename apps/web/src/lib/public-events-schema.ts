@@ -10,7 +10,7 @@ const metric = z.object({
 });
 export const publicEventSchema = z.object({
   id: z.string().min(1),
-  slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+  slug: z.string().regex(/^[a-z0-9]+(?:-+[a-z0-9]+)*$/),
   source_kind: z.enum(["aski", "council"]),
   source_type: z.string(),
   title: z.string(),
