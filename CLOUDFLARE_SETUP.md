@@ -139,7 +139,8 @@ curl -I https://imarsinyal.com/bulunmayan-kayit/
 ```
 
 Apex 200, www aynı yol/query'yi koruyan 301 → apex, detay 200, olmayan sayfa
-404 beklenir. `_redirects` www yönlendirmesini yapar; ana canonical apex'tir.
+404 beklenir. www yönlendirmesi Cloudflare Single Redirects kuralındadır;
+Pages `_redirects` domain kaynaklarını desteklemez. Ana canonical apex'tir.
 Firestore/Cloud Run bağlantısı web isteğinde yapılmaz. Sağlık JSON'u yalnız
 statik yayının erişimini gösterir; pipeline güncelliği için Actions loglarına bakın.
 
@@ -271,19 +272,41 @@ importunun stdout uyarısı JSON sonucunu bozduğundan yayın yenilemesi durdu.
 `399a371` güncel importu kullansa da bağımlılık içinden gelen uyarı devam etti.
 `99256c6` ile CLI `nightly --result-file PATH` seçeneği eklendi; workflow JSON'u
 stdout yerine bu dosyadan okur. Konsola uyarı basan bağımlılıkla aynı durumu
-üreten regresyon testi dahil 36 Python testi geçti. Son canlı tarama ve site
-yenilemesinin sonucu ayrıca doğrulanmalıdır.
+üreten regresyon testi dahil 36 Python testi geçti. Son canlı tarama, build ve
+üretim yayını başarıyla tamamlandı:
+https://github.com/hcakil/imar-sinyal/actions/runs/47188134684 .
+212 kaynak kaydı yeniden kontrol edildi; sıfır işleme hatası ve sıfır kaldırılan
+askı kaydı vardı. CDP kaynağına ait ArcGIS 500 uyarısı devam ediyor. Canlı
+`/data/events.json` artık 658 yayımlanmış kayıt içeriyor.
 
 Cloudflare Free zone oluşturuldu; mevcut 13 DNS kaydı içe aktarıldı.
-E-posta `autodiscover` kaydı DNS only olarak düzeltildi. Registrar hâlâ Natro;
-nameserver değişikliği henüz yapılmadı. Atanan Cloudflare nameserver'ları:
+E-posta `autodiscover` kaydı DNS only olarak düzeltildi. Natro tam DNS listesiyle
+karşılaştırıldığında taramanın atladığı `ntr._domainkey` TXT DKIM kaydı da
+Cloudflare'e eklendi. Böylece 14 mevcut kayıt korundu. Registrar hâlâ Natro;
+3 Aralık'ta kullanıcı girişi sonrası nameserver değişikliği başarıyla kaydedildi:
 `oaklyn.ns.cloudflare.com`, `theo.ns.cloudflare.com`.
-Mevcut yetkili sunucular `ns1.natrohost.com`, `ns2.natrohost.com`.
-DNSSEC DS kaydı gözlenmedi. Apex A `199.36.158.100`, www CNAME
-`imar-sinyal.web.app` halen eski yolu gösterir. Pages özel alan adı ekleme
-ekranı önce nameserver aktivasyonu istiyor. Natro'daki tam zone ile e-posta
-kayıtları karşılaştırılıp nameserver değiştikten sonra apex/www Pages'e eklenmeli;
-yalnız web A/CNAME hedefleri `imarsinyal.pages.dev` olarak değişmeli.
+Google 8.8.8.8 ve Cloudflare 1.1.1.1 NS sorguları yeni sunucuları doğruladı.
+Önceki sunucular `ns1.natrohost.com`, `ns2.natrohost.com` idi.
+DNSSEC DS kaydı gözlenmedi. Eski apex A `199.36.158.100` ve www CNAME
+`imar-sinyal.web.app`, Pages kurulumuyla `imarsinyal.pages.dev` hedefli proxied
+CNAME kayıtlarına dönüştürüldü. Her iki Pages custom domain'i **Active / SSL
+enabled** olarak doğrulandı. Domain ve web hosting satın alma/yenileme yapılmadı.
+
+Cloudflare Single Redirects → `İmar Sinyal www to apex` kuralı etkin:
+`http*://www.imarsinyal.com/*` → `https://imarsinyal.com/${2}`, 301,
+Preserve query string açık. Rule ID: `48464c45ef964d1a82d605dfe31473ba`.
+HTTP ve HTTPS www isteklerinde `/degisiklikler/?ilce=Mamak` yolu/sorgusu
+korunarak apex'e 301 doğrulandı. Bu kural zone ayarıdır; GitHub deploy'u ile
+yeniden oluşturulmaz. `_redirects` içindeki geçersiz domain satırı kaldırıldı.
+İlgili sağlayıcı dokümanı:
+https://developers.cloudflare.com/pages/configuration/redirects/ .
+
+Yeni Cloudflare IP'sinde TLS sertifikası doğrulanarak ana sayfa, sağlık JSON'u,
+sitemap, robots, 658 kayıt ve üç detay (eski çift tireli slug dahil) HTTP 200,
+olmayan adres 404 döndürdü. Google/Cloudflare resolver'ları ve .com üst zone
+delegasyonu yeni NS'leri doğruladı. Bazı yerel/ağ DNS önbellekleri geçiş sırasında
+eski Firebase 503 yanıtını göstermeye devam etti; testler `curl --resolve` ile
+yetkili yeni Cloudflare adresinde yapıldı. Sertifika kontrolü kapatılmadı.
 
 Eski GCP Scheduler kontrolü `BILLING_DISABLED` ile reddedildi. Billing açılmadı;
 eski job'ların durumu doğrulanamadı ve kaynak silinmedi. Gelecekte GCP billing

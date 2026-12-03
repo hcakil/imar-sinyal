@@ -1,1 +1,2 @@
-https://www.imarsinyal.com/* https://imarsinyal.com/:splat 301
+# Domain redirects belong in Cloudflare Single Redirects; Pages _redirects
+# accepts path sources only. See CLOUDFLARE_SETUP.md for the www-to-apex rule.
