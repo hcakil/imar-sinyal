@@ -10,6 +10,7 @@ import fitz
 import requests
 from bs4 import BeautifulSoup
 
+from ..config import source_enabled
 from ..models import SourceDocument, SourceRecord
 from ..normalization import (
     neighborhood_from_text,
@@ -605,12 +606,15 @@ def fetch_municipal_aski_records(
     http = session or http_session()
     records: list[SourceRecord] = []
     errors: list[str] = []
-    for fetcher in (
-        fetch_polatli_records,
-        fetch_kecioren_records,
-        fetch_cankaya_records,
-        fetch_mamak_records,
+    for source, fetcher in (
+        ("polatli", fetch_polatli_records),
+        ("kecioren", fetch_kecioren_records),
+        ("cankaya", fetch_cankaya_records),
+        ("mamak", fetch_mamak_records),
     ):
+        if not source_enabled(source):
+            logger.info("Source disabled: %s", source)
+            continue
         try:
             source_records, source_errors = fetcher(http)
             records.extend(source_records)
@@ -618,7 +622,7 @@ def fetch_municipal_aski_records(
         except Exception as exc:
             # A layout change at one district site must not stop ABB or another
             # district from completing its nightly snapshot.
-            source_name = fetcher.__name__.replace("fetch_", "").upper()
+            source_name = source.upper()
             logger.exception("Municipal source failed: %s", source_name)
             errors.append(f"{source_name}: {exc}")
     return records, errors

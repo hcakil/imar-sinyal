@@ -8,6 +8,7 @@ import uuid
 from datetime import UTC, date, datetime
 from pathlib import Path
 
+from .config import enabled, source_enabled
 from .extraction import (
     extract_pdf_record,
     extract_text_record,
@@ -23,7 +24,7 @@ from .normalization import (
     source_stage,
 )
 from .repository import Repository, create_repository
-from .sources.aski import fetch_aski_records
+from .sources.aski import ASKI_SOURCES, fetch_aski_records
 from .sources.council import (
     download_document,
     extract_docx_text,
@@ -81,7 +82,7 @@ def _has_verified_value(change: ExtractedChange) -> bool:
 
 
 def extract_record(record: SourceRecord, workdir: Path) -> ExtractedChange:
-    if not os.getenv("GEMINI_API_KEY"):
+    if not enabled("GEMINI_ENABLED") or not os.getenv("GEMINI_API_KEY"):
         return empty_change_from_record(record)
     if record.source_kind == "council" and not any(
         term in record.title.casefold() for term in COUNCIL_AI_TERMS
@@ -207,18 +208,26 @@ def run_pipeline(
     records: list[SourceRecord] = []
     errors: list[str] = []
 
-    ask_records, ask_errors = fetch_aski_records()
+    ask_records, ask_errors = [], []
+    if source_enabled("abb"):
+        try:
+            ask_records, ask_errors = fetch_aski_records()
+        except Exception:
+            logger.exception("ABB askı source failed")
+            ask_errors.append("ABB askı source failed; see logs")
     municipal_records, municipal_errors = fetch_municipal_aski_records()
     ask_records.extend(municipal_records)
     ask_errors.extend(municipal_errors)
     records.extend(ask_records)
     errors.extend(ask_errors)
-    if include_council:
-        council_records, council_errors = fetch_council_records(
-            from_date=council_from
-        )
-        records.extend(council_records)
-        errors.extend(council_errors)
+    if include_council and source_enabled("abb"):
+        try:
+            council_records, council_errors = fetch_council_records(from_date=council_from)
+            records.extend(council_records)
+            errors.extend(council_errors)
+        except Exception:
+            logger.exception("ABB council source failed")
+            errors.append("ABB council source failed; see logs")
 
     changed_ids, unchanged_ids = repo.save_source_records(records)
     candidates = records if force else [
@@ -241,8 +250,13 @@ def run_pipeline(
     # A partial layer outage must never mark its records as removed.
     removed = 0
     if not ask_errors:
+        active_types = {source["type"] for source in ASKI_SOURCES} if source_enabled("abb") else set()
+        active_types.update(
+            f"{name.upper()}_ASKI" for name in ("mamak", "cankaya", "polatli", "kecioren")
+            if source_enabled(name)
+        )
         removed = repo.mark_unseen_aski(
-            {record.source_id for record in ask_records}
+            {record.source_id for record in ask_records}, source_types=active_types
         )
     linked_updates = _apply_links(repo)
     finished_at = datetime.now(UTC)
