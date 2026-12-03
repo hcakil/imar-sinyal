@@ -45,3 +45,84 @@ hesabı/Pages projesi, GitHub secrets ve gerçek Firestore snapshot doğrulamas�
 hesap sahibi kurulumundan sonra tamamlanabilir. Eski Firebase/GCP kaynakları
 silinmez; eski komutlar yeni dağıtımda kullanılmaz. Spark kota uygunluğu gerçek
 veri hacmi görülmeden kesinleştirilemez.
+
+## Uygulama sonucu — 3 Aralık 2026
+
+Statik web, alan izin listeli Firestore export katmanı, tüm detay yolu üretimi,
+kapalı bülten durumu, merkezi kaynak bayrakları ve iki workflow hazırlandı.
+Eski GCP yapılandırmaları ve API kodu korundu. Kullanıcı dosyası değiştirilmedi.
+`codex/cloudflare-static-migration` branch'inde plan, web ve pipeline ayrı
+commit'lere kaydedildi. Kod/secrets/DNS/production push yapılmadı.
+
+### Bağımlılık kurulumu
+
+Node 22.23.2 ve depodaki pnpm 10.13.1 ile frozen-lockfile kurulumu geçti;
+lockfile değişmedi. Python 3.13.1 venv requirements kurulumu geçti. İlk npm
+registry erişimi sandbox ağ kısıtına takıldı; gerekli erişimle tamamlandı.
+
+### Lint
+
+Depodaki `lint` (`tsc --noEmit`) geçti. Mevcut komut ESLint çalıştırmıyor.
+
+### Typecheck
+
+`pnpm typecheck` geçti. Build sırasında `.next` yeniden oluşturulduğundan
+build ve typecheck sıralı çalıştırılmalıdır. Bir ara kontrol turundaki paralel
+çalıştırma hatası son sıralı kontrolde tekrar oluşmadı.
+
+### Web testleri
+
+6 dosyada **14 test geçti**. Public şemada bilinmeyen alanların atılması,
+withheld kayıtların dışlanması, güvenli/benzersiz slug, 200 kayıt sınırının
+kaldırılması, kapalı ilçe geçmişinin okunması ve eksik/boş snapshot'ta hata
+verilmesi doğrulandı. Abonelik testleri yalnız token hesabıdır; gönderim yok.
+
+### Production build ve static export
+
+Next 15.5.21 `next build` başarılı. Yerel fixture modu ve ayrıca CI snapshot
+modu (Firestore yerine aynı örneklerden oluşturulan, ignore edilen snapshot)
+ile üretim derlemesi yapıldı. **Gerçek Firestore verisi kullanılmadı.**
+`apps/web/out/`: 67 dosya, yaklaşık 4.2 MiB; 11 detay HTML'i, sitemap,
+robots, özel 404 ve JSON hazır. Runtime/API/Functions çıktısı yok.
+
+### Python testleri ve pipeline fixture kontrolü
+
+**35 test geçti.** Belediye/Firestore/e-posta ağına çıkmadan geçici SQLite
+ve mock kaynaklarla iki pipeline çalışması test edildi: ikinci çalışmada
+changed/saved sıfır, kapalı kaynak geçmişi aktif kaldı. ABB arızası diğer
+kaynakları durdurmadı. Polatlı/Keçiören çağrılmadı; yeniden açma bayrağı
+çalıştı. Eski Gemini/GCS ayarı bulunsa bile bayraklar kapalıyken servis
+istemcilerinin çağrılmadığı doğrulandı.
+
+### Statik URL kontrolü
+
+Geçici localhost HTTP sunucusuyla **20 URL 200**, bunların içinde **11 doğrudan
+detay URL'si**; olmayan adres **404** döndü. JSON, liste içeriği, bülten formu
+yokluğu ve statik sağlık dosyası kontrol edildi. Next/Firebase/Cloud Run
+sunucusu çalıştırılmadı. Cloudflare'e özel www yönlendirmesi ve özel 404
+sunumu henüz gerçek Pages üzerinde denenmedi.
+
+### Secret ve public çıktı kontrolü
+
+Build'e sahte secret canary değerleri verildi; verifier bu değerleri statik
+çıktıda bulmadı. Nested allowlist testleri özel/bilinmeyen alanları çıkardı.
+Gerçek credential ve subscriber koleksiyonları okunmadı. Credentials'sız
+`export:data` hata koduyla durdu; fixture fallback yapmadı. Generated snapshot,
+`.env`, node_modules ve out Git dışında kaldı.
+
+### Workflow ve deployment dosyaları
+
+İki workflow YAML parse ve **actionlint 1.7.12** kontrolünden geçti (harici
+shellcheck/pyflakes çalıştırılmadı). Eski üç infra script'ine `bash -n` geçti.
+Resmi Cloudflare dokümanındaki Wrangler action v4 kullanıldı. GitHub üzerinde
+run/deploy yapılmadı. Production variable kapalıyken deploy atlanır.
+
+### Hesap kurulumu sonrasında kalanlar
+
+`CLOUDFLARE_SETUP.md` adımlarını izleyerek hesap/secrets/Pages projesi kurulumunu,
+Firestore IAM/indeks/gerçek veri şemasını ve Usage kotasını doğrulamak gerekir.
+Önce onaylı branch preview'u; ardından ayrı onaylı main/production ve DNS/TLS
+geçişi yapılmalıdır. Eski scheduler/Cloud Build/bülten job'larının hesap sahibi
+incelemesi ve duraklatılması gerekir. Bu çalışmada kaynak/veri silinmedi ve
+hiçbir gerçek e-posta gönderilmedi. Rollback önceliği önceki sağlam Pages
+dağıtımıdır; Spark'ta eski Firebase→Cloud Run yolu hâlâ 503 verebilir.
