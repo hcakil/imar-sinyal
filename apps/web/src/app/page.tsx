@@ -1,12 +1,14 @@
 import Link from "next/link";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 import { EventCard } from "@/components/event-card";
 import { NewsletterForm } from "@/components/newsletter-form";
 import { listEvents } from "@/lib/events";
 
-export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const events = await listEvents({}, 100);
+  const events = await listEvents();
   const updatedAt = new Intl.DateTimeFormat("tr-TR", {
     timeZone: "Europe/Istanbul",
     day: "2-digit",
@@ -45,7 +47,7 @@ export default async function HomePage() {
                 Değişiklikleri incele <span aria-hidden="true">→</span>
               </Link>
               <Link className="button button-ghost" href="/bulten">
-                Haftalık özeti al
+                Bülten durumu
               </Link>
             </div>
             <div className="trust-line">
@@ -57,7 +59,7 @@ export default async function HomePage() {
           <div className="signal-panel" aria-label="Güncel veri özeti">
             <div className="signal-panel-header">
               <div>
-                <span className="panel-kicker">CANLI ÖZET</span>
+                <span className="panel-kicker">GÜNCEL VERİ ÖZETİ</span>
                 <strong>Ankara İmar Nabzı</strong>
               </div>
               <span className="updated">{updatedAt}</span>
@@ -106,7 +108,7 @@ export default async function HomePage() {
         <div className="shell proof-grid">
           <div>
             <strong>{events.length}</strong>
-            <span>örnek olay normalize edildi</span>
+            <span>yayımlanmış kayıt</span>
           </div>
           <div>
             <strong>3</strong>
@@ -198,9 +200,9 @@ export default async function HomePage() {
         <div className="shell newsletter-panel">
           <div>
             <span className="section-kicker section-kicker-light">
-              PAZARTESİ 08:30
+              BÜLTEN YENİLENİYOR
             </span>
-            <h2>Ankara&apos;nın haftalık imar özetini alın.</h2>
+            <h2>Haftalık bülten yakında yeniden açılacak.</h2>
             <p>
               Yalnızca anlamlı değişiklikler, bitişi yaklaşan askılar ve kaynak
               bağlantıları. Reklam yok, gürültü yok.

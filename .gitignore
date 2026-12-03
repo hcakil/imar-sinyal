@@ -32,3 +32,8 @@ coverage/
 apps/web/.env.local
 apps/web/.env.production
 services/pipeline/.env
+
+# Build-only public snapshots and temporary service-account files
+apps/web/.generated/
+*service-account*.json
+*credentials*.json

@@ -2,8 +2,8 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    // The application reads and writes through trusted Cloud Run service
-    // accounts. Browser SDK access is deliberately disabled for the MVP.
+    // Trusted GitHub Actions pipeline/build service accounts use Admin SDK.
+    // Browser SDK access stays disabled for the static publication.
     match /{document=**} {
       allow read, write: if false;
     }

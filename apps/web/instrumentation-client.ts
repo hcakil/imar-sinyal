@@ -1,17 +1,8 @@
 import posthog from "posthog-js";
 
-if (
-  process.env.NODE_ENV === "development" &&
-  !process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN
-) {
-  console.error(
-    "NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN variable required by PostHog is missing or un-configured, this causes events to be silently missed. This error stops appearing once NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN is configured",
-  );
-}
-
 if (process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN) {
   posthog.init(process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN, {
-    api_host: "/ingest",
+    api_host: process.env.NEXT_PUBLIC_POSTHOG_HOST || "https://us.i.posthog.com",
     ui_host: "https://us.posthog.com",
     defaults: "2026-05-30",
     autocapture: false,

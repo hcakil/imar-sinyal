@@ -10,8 +10,14 @@ import {
   publicationLabel,
   stageLabel,
 } from "@/lib/format";
-import { getEventBySlug, getEventsByIds } from "@/lib/events";
+import { getEventBySlug, getEventsByIds, listEvents } from "@/lib/events";
 import type { MetricChange, PlanningEvent } from "@/lib/types";
+
+export const dynamicParams = false;
+
+export async function generateStaticParams() {
+  return (await listEvents()).map(({ slug }) => ({ slug }));
+}
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -293,7 +299,7 @@ export default async function EventDetailPage({ params }: PageProps) {
             <section className="sidebar-cta">
               <span>HAFTALIK TAKİP</span>
               <strong>{event.district} değişikliklerini kaçırmayın.</strong>
-              <Link href="/bulten">Ücretsiz bültene katıl →</Link>
+              <Link href="/bulten">Bülten durumu →</Link>
             </section>
           </aside>
         </div>

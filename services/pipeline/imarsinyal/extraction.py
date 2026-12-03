@@ -14,6 +14,8 @@ import fitz
 from google import genai
 from google.genai import types
 from google.cloud import storage
+
+from .config import enabled
 from PIL import Image
 
 from .models import Evidence, ExtractedChange, MetricChange, SourceRecord
@@ -176,6 +178,8 @@ def upload_evidence_previews(
     rendered: list[tuple[int, bytes]],
     bucket_name: str | None = None,
 ) -> dict[int, str]:
+    if not enabled("GCS_ENABLED"):
+        return {}
     bucket_name = bucket_name or os.getenv("EVIDENCE_BUCKET")
     if not bucket_name:
         return {}

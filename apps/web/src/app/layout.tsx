@@ -5,7 +5,7 @@ import { SiteHeader } from "@/components/site-header";
 import "./globals.css";
 
 const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL || "https://imarsinyal-ankara.web.app";
+  "https://imarsinyal.com";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

@@ -39,7 +39,9 @@ class Repository(ABC):
         pass
 
     @abstractmethod
-    def mark_unseen_aski(self, seen_external_ids: set[str]) -> int:
+    def mark_unseen_aski(
+        self, seen_external_ids: set[str], source_types: set[str] | None = None
+    ) -> int:
         pass
 
 
@@ -239,25 +241,22 @@ class SQLiteRepository(Repository):
                 run["run_id"],
             )
 
-    def mark_unseen_aski(self, seen_external_ids: set[str]) -> int:
+    def mark_unseen_aski(
+        self, seen_external_ids: set[str], source_types: set[str] | None = None
+    ) -> int:
         rows = self.connection.execute(
-            """
-            SELECT DISTINCT external_id FROM source_snapshots
-            WHERE source_type = 'abb_aski' AND active = 1
-            """
+            "SELECT snapshot_id, external_id, source_type, payload FROM source_snapshots WHERE active = 1"
         ).fetchall()
-        unseen = {row["external_id"] for row in rows} - seen_external_ids
-        if not unseen:
-            return 0
+        unseen = [row for row in rows
+                  if json.loads(row["payload"]).get("source_kind") == "aski"
+                  and (source_types is None or row["source_type"] in source_types)
+                  and row["external_id"] not in seen_external_ids]
         self.connection.executemany(
-            """
-            UPDATE source_snapshots SET active = 0
-            WHERE source_type = 'abb_aski' AND external_id = ?
-            """,
-            [(external_id,) for external_id in unseen],
+            "UPDATE source_snapshots SET active = 0 WHERE snapshot_id = ?",
+            [(row["snapshot_id"],) for row in unseen],
         )
         self.connection.commit()
-        return len(unseen)
+        return len({row["external_id"] for row in unseen})
 
 
 class FirestoreRepository(Repository):
@@ -378,7 +377,9 @@ class FirestoreRepository(Repository):
                 run["run_id"],
             )
 
-    def mark_unseen_aski(self, seen_external_ids: set[str]) -> int:
+    def mark_unseen_aski(
+        self, seen_external_ids: set[str], source_types: set[str] | None = None
+    ) -> int:
         from google.cloud.firestore_v1.base_query import FieldFilter
 
         unseen = []
@@ -387,6 +388,8 @@ class FirestoreRepository(Repository):
         )
         for snapshot in query.stream():
             data = snapshot.to_dict()
+            if source_types is not None and data.get("source_type") not in source_types:
+                continue
             if data.get("active") and data.get("external_id") not in seen_external_ids:
                 unseen.append(snapshot.reference)
         for ref in unseen:

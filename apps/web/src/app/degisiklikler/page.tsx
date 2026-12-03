@@ -3,16 +3,16 @@ import { EventFilter } from "@/components/event-filter";
 import { eventDistricts, listEvents } from "@/lib/events";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/degisiklikler/" },
   title: "İmar değişiklikleri",
   description:
     "Ankara'daki güncel meclis kararları ve imar askılarını ilçe, aşama ve değişiklik türüne göre filtreleyin.",
 };
 
-export const dynamic = "force-dynamic";
 
 export default async function EventsPage() {
   const [events, districts] = await Promise.all([
-    listEvents({}, 200),
+    listEvents(),
     eventDistricts(),
   ]);
 

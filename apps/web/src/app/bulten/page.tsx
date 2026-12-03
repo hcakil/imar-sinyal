@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { NewsletterForm } from "@/components/newsletter-form";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/bulten/" },
   title: "Ücretsiz Ankara İmar Bülteni",
   description:
     "Ankara'daki önemli imar değişikliklerini ve bitişi yaklaşan askıları her pazartesi e-posta ile alın.",
@@ -15,8 +16,8 @@ export default function NewsletterPage() {
           <span className="section-kicker">ÜCRETSİZ HAFTALIK ÖZET</span>
           <h1>İmar gündemini belge aramadan takip edin.</h1>
           <p className="page-lead">
-            Her pazartesi 08:30&apos;da, Ankara&apos;da dikkat çeken plan
-            kararlarını kaynak belgeleriyle birlikte gönderiyoruz.
+            Bülten hizmeti yenileniyor. Yeni abonelikler ve e-posta gönderimleri
+            geçici olarak durduruldu. Güncel kayıtları web sitemizde inceleyebilirsiniz.
           </p>
           <ul className="benefit-list">
             <li>
@@ -37,15 +38,15 @@ export default function NewsletterPage() {
               <span>03</span>
               <div>
                 <strong>İlçe tercihi</strong>
-                <p>En fazla üç öncelikli ilçeyi seçebilirsiniz.</p>
+                <p>İlçe filtreleri değişiklik akışında kullanılabilir.</p>
               </div>
             </li>
           </ul>
         </div>
         <div className="bulletin-form-card">
-          <span className="form-card-kicker">KAYIT FORMU</span>
-          <h2>İlk özeti kaçırmayın.</h2>
-          <p>İstediğiniz zaman tek tıkla ayrılabilirsiniz.</p>
+          <span className="form-card-kicker">BÜLTEN DURUMU</span>
+          <h2>Yakında yeniden açılacak.</h2>
+          <p>Bu süre boyunca e-posta adresi toplamıyoruz.</p>
           <NewsletterForm mode="full" />
           <div className="privacy-note">
             E-posta adresiniz yalnızca İmarSinyal bülteni için kullanılır.

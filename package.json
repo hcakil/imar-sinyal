@@ -6,6 +6,10 @@
     "dev": "pnpm --filter @imarsinyal/web dev",
     "build": "pnpm --filter @imarsinyal/web build",
     "lint": "pnpm --filter @imarsinyal/web lint",
-    "test": "pnpm --filter @imarsinyal/web test"
+    "test": "pnpm --filter @imarsinyal/web test",
+    "typecheck": "pnpm --filter @imarsinyal/web typecheck"
+  },
+  "engines": {
+    "node": ">=22 <23"
   }
 }
