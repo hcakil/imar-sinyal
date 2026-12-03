@@ -184,3 +184,15 @@ Workflow'a yalnız migration branch push'u için preview tetikleyicisi eklendi;
 actionlint kontrolü geçti. Bu son değişiklikler secret kurulumu tamamlanana
 kadar yalnız yerelde tutuldu; main, production ve DNS değiştirilmedi.
 Otomasyon ve preview henüz başarıyla çalışmış sayılmaz.
+
+### Secret kurulumu tamamlandı
+
+Kullanıcı üç Cloudflare secret'ını elle tamamladığını bildirdi; adları
+CLI üzerinden doğrulandı. Bundan sonraki bağımsız CI adımında sınırlı
+Firestore servis hesabı anahtarı `FIREBASE_SERVICE_ACCOUNT_JSON` secret'ına
+stdin üzerinden kaydedildi ve geçici yerel dosya silindi. Anahtar değeri
+loglanmadı veya Git'e alınmadı. İlk yerel testte anında üretilen anahtar
+UNAUTHENTICATED döndürdü; kullanılmayan bu ilk anahtar iptal edildi.
+Google yeni anahtarlarda yayılım süresi olabildiğini belirtiyor; kalıcı
+anahtarın gerçek doğrulaması aşağıdaki GitHub Actions run sonucudur.
+Production bayrağı hâlâ false; yalnız migration preview tetiklenecek.
