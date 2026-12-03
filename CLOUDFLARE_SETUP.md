@@ -224,3 +224,21 @@ istenmeyen e-posta üretmemelidir. Spark plandan Blaze'a geçmek gerekmez.
    Firebase'e döndürmek hizmeti düzeltmez. En güvenli hizmet rollback'i önceki
    sağlam Cloudflare statik dağıtımıdır. Eski GCP yayınına dönüş ayrıca runtime
    ve muhtemel billing kararı gerektirir; otomatik yapılmaz.
+
+## Kurulum devam notu — 3 Aralık 2026
+
+`imarsinyal-github@imar-sinyal.iam.gserviceaccount.com` CI hesabı oluşturuldu.
+Pipeline rolü, geniş `roles/datastore.user` yerine
+`projects/imar-sinyal/roles/imarsinyalPipelineWriter` özel rolüdür.
+Yalnız `datastore.databases.get`, `datastore.databases.getMetadata` ve
+`datastore.entities.create/get/list/update` izinleri içerir; silme, IAM,
+Storage, Cloud Run veya billing yönetimi vermez. Koleksiyon düzeyinde
+sınırlama sağlamadığı için credential yine yalnız güvenilen CI kodunda
+kullanılmalıdır. Anahtar ve GitHub secret aktarımı tamamlanmadan pipeline
+etkin sayılmaz.
+
+Yeni workflow dosyası henüz main'de olmadığı için ilk preview doğrulaması
+migration branch push'u ile başlatılır. Yalnız
+`codex/cloudflare-static-migration` branch'i bu ek push tetikleyicisine dahildir;
+production seçimi yine yalnız main ve açık production bayrağı gerektirir.
+Secret kurulumu tamamlanmadan bu workflow değişikliğini push etmeyin.

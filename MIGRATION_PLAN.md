@@ -161,3 +161,26 @@ adımlardır. Kalıcı CI erişimleri için token taslağı minimum Pages Write 
   `199.36.158.100`, www `imar-sinyal.web.app`; mail MX kayıtları Natro
   kurumsal e-posta yönünde. DNS değiştirilmedi, baseline yerel geçici dosyaya
   kaydedildi. Production/custom domain/TLS ve gece pipeline henüz etkin değil.
+
+### Onaylanan erişimlerin hazırlanması ve tarayıcı engeli
+
+Kullanıcı, sınırlı Cloudflare Pages token'ı ile Firestore CI servis hesabının
+GitHub Actions'a bağlanmasını açıkça onayladı. Cloudflare token oluşturma
+başarı ekranı görüldü; token değeri çıktılara yazılmadı. Ardından GitHub
+sekmesini açma işlemi otomatik onay denetiminde kullanım limiti nedeniyle
+reddedildi. Yeni kullanıcı devam mesajından sonraki erişim denemesi de aynı
+engelle durdu; başka browser/clipboard/CLI yöntemiyle bu engel aşılmadı.
+Token henüz GitHub secret'ına kaydedilmedi.
+
+Bağımsız Google Cloud adımları tamamlandı:
+`imarsinyal-github@imar-sinyal.iam.gserviceaccount.com` oluşturuldu ve
+`projects/imar-sinyal/roles/imarsinyalPipelineWriter` özel rolü bağlandı.
+Rol yalnız Firestore read/create/update, transaction ve metadata okuma
+izinlerini içeriyor; delete veya altyapı/billing yönetimi içermez.
+GitHub aktarımı engelliyken gereksiz yerel credential bırakmamak için
+servis hesabı anahtarı henüz üretilmedi.
+
+Workflow'a yalnız migration branch push'u için preview tetikleyicisi eklendi;
+actionlint kontrolü geçti. Bu son değişiklikler secret kurulumu tamamlanana
+kadar yalnız yerelde tutuldu; main, production ve DNS değiştirilmedi.
+Otomasyon ve preview henüz başarıyla çalışmış sayılmaz.

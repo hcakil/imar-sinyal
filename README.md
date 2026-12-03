@@ -111,7 +111,7 @@ belirteçleri ve Pages dosya sınırlarını kontrol eder.
 - `pipeline.yml`: her gece 00:15 UTC (Türkiye 03:15), main üzerinde manuel de
   çalışır. Başarılı kayıtları korur, kısmi hata uyarısı verir; ardından aynı
   reusable build/deploy workflow'unu çağırır. GitHub schedule saati gecikebilir.
-- `deploy-cloudflare.yml`: main push ve manuel çalışma. Testler, Firestore
+- `deploy-cloudflare.yml`: main/migration branch push ve manuel çalışma. Testler, Firestore
   aktarımı, build, çıktı kontrolü, artifact ve resmi Wrangler action.
   Main production; manuel diğer branch `preview` ortamı/alias'ı kullanır.
   Production `CLOUDFLARE_PRODUCTION_ENABLED=true` verilene kadar **kapalıdır**.
